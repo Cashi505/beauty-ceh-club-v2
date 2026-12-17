@@ -11,7 +11,7 @@ export interface MaskRevealProps {
   amount?: number | 'some' | 'all';
 }
 
-const EDITORIAL_EASE = [0.22, 1, 0.36, 1] as const;
+const EDITORIAL_EASE = [0.16, 1, 0.3, 1] as const;
 
 function getInitialOffset(
   direction: NonNullable<MaskRevealProps['direction']>,
@@ -38,8 +38,8 @@ export function MaskReveal({
   children,
   className,
   delay = 0,
-  duration = 0.78,
-  distance = 28,
+  duration = 0.68,
+  distance = 20,
   direction = 'up',
   amount = 'some',
 }: MaskRevealProps) {

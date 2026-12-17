@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { Award, MessageCircle, Sparkles, TrendingUp, type LucideIcon } from 'lucide-react';
 import { clubData } from '../data/clubData';
 import { ResponsiveImage } from './ResponsiveImage';
@@ -15,6 +17,34 @@ export function CommunitySection() {
   const { community } = clubData;
   const [imgTopLeft, imgTopRight, imgBottomLeft, imgBottomRight] =
     community.collageImages;
+  const collageRef = useRef<HTMLDivElement | null>(null);
+  const prefersReducedMotion = useReducedMotion();
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const media = window.matchMedia('(min-width: 1024px)');
+    const update = () => setIsDesktop(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+
+  const { scrollYProgress } = useScroll({
+    target: collageRef,
+    offset: ['start end', 'end start'],
+  });
+
+  const leftColumnY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    isDesktop ? [-34, 40] : [-10, 12],
+  );
+  const rightColumnY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    isDesktop ? [48, -44] : [14, -12],
+  );
 
   return (
     <section
@@ -26,10 +56,7 @@ export function CommunitySection() {
           {/* Левая колонка: заголовок и 4 опоры комьюнити */}
           <div className="min-w-0 lg:col-span-6">
             <div className="text-center lg:text-left">
-              <p className="font-body text-[11.5px] font-bold tracking-[0.2em] text-accent uppercase sm:text-xs">
-                06 // {community.eyebrow}
-              </p>
-              <MaskReveal className="mt-2.5">
+              <MaskReveal>
                 <h2 className="font-display text-[clamp(1.55rem,4.6vw,2.45rem)] leading-[1.06] font-bold tracking-[-0.015em] text-[var(--ink)] lg:text-[clamp(1.95rem,3vw,2.75rem)]">
                   {community.title}
                 </h2>
@@ -48,11 +75,8 @@ export function CommunitySection() {
                     className="border-t border-[var(--border)] py-4 sm:py-5"
                   >
                     <div className="flex items-start gap-3.5">
-                      <div className="flex h-[1.5rem] shrink-0 items-center gap-2 text-[var(--accent)] sm:h-[1.875rem]">
-                        <span className="translate-y-[1px] font-display text-lg leading-none font-bold tracking-[0.04em]">
-                          {pillar.number}
-                        </span>
-                        <IconComponent size={17} strokeWidth={1.65} aria-hidden="true" />
+                      <div className="flex h-[1.5rem] shrink-0 items-center text-[var(--accent)] sm:h-[1.875rem]">
+                        <IconComponent size={18} strokeWidth={1.65} aria-hidden="true" />
                       </div>
                       <div className="min-w-0">
                         <h3 className="font-display text-xl leading-tight font-bold text-[var(--ink)] sm:text-[22px]">
@@ -69,15 +93,22 @@ export function CommunitySection() {
             </div>
           </div>
 
-          {/* Правая колонка: асимметричный фотоколлаж из 4 кадров как в прежней версии */}
-          <div className="lg:col-span-6">
+          {/* Правая колонка: асимметричный фотоколлаж с разнонаправленным 2.5D-движением колонок */}
+          <div ref={collageRef} className="lg:col-span-6">
             <div className="grid grid-cols-12 gap-4 sm:gap-5">
               {/* Левый столбец коллажа */}
-              <div className="col-span-6 flex flex-col gap-4 sm:gap-5">
+              <motion.div
+                style={{
+                  y: prefersReducedMotion ? 0 : leftColumnY,
+                  willChange: prefersReducedMotion ? 'auto' : 'transform',
+                }}
+                className="col-span-6 flex flex-col gap-4 sm:gap-5"
+              >
                 {imgTopLeft && (
                   <ParallaxFrame
-                    offset={12}
-                    scale={1.15}
+                    travelPercent={6}
+                    zoomFrom={1.12}
+                    zoomTo={1.09}
                     className="aspect-[3/4] w-full rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] shadow-[0_10px_28px_rgba(117,8,32,0.08)]"
                   >
                     <ResponsiveImage
@@ -91,8 +122,10 @@ export function CommunitySection() {
 
                 {imgBottomLeft && (
                   <ParallaxFrame
-                    offset={8}
-                    scale={1.16}
+                    travelPercent={6}
+                    reverse
+                    zoomFrom={1.12}
+                    zoomTo={1.09}
                     className="aspect-[4/3] w-full rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] shadow-[0_10px_28px_rgba(117,8,32,0.08)]"
                   >
                     <ResponsiveImage
@@ -103,14 +136,22 @@ export function CommunitySection() {
                     />
                   </ParallaxFrame>
                 )}
-              </div>
+              </motion.div>
 
               {/* Правый столбец коллажа со смещением по вертикали */}
-              <div className="col-span-6 mt-8 flex flex-col gap-4 sm:mt-12 sm:gap-5">
+              <motion.div
+                style={{
+                  y: prefersReducedMotion ? 0 : rightColumnY,
+                  willChange: prefersReducedMotion ? 'auto' : 'transform',
+                }}
+                className="col-span-6 mt-8 flex flex-col gap-4 sm:mt-12 sm:gap-5"
+              >
                 {imgTopRight && (
                   <ParallaxFrame
-                    offset={8}
-                    scale={1.16}
+                    travelPercent={6}
+                    reverse
+                    zoomFrom={1.12}
+                    zoomTo={1.09}
                     className="aspect-[4/3] w-full rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] shadow-[0_10px_28px_rgba(117,8,32,0.08)]"
                   >
                     <ResponsiveImage
@@ -124,8 +165,9 @@ export function CommunitySection() {
 
                 {imgBottomRight && (
                   <ParallaxFrame
-                    offset={12}
-                    scale={1.15}
+                    travelPercent={6}
+                    zoomFrom={1.12}
+                    zoomTo={1.09}
                     className="aspect-[3/4] w-full rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] shadow-[0_10px_28px_rgba(117,8,32,0.08)]"
                   >
                     <ResponsiveImage
@@ -136,7 +178,7 @@ export function CommunitySection() {
                     />
                   </ParallaxFrame>
                 )}
-              </div>
+              </motion.div>
             </div>
           </div>
         </div>

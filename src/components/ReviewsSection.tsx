@@ -21,7 +21,7 @@ export interface ReviewsSectionProps {
   onModalOpenChange?: (isOpen: boolean) => void;
 }
 
-const MODAL_EASE = [0.22, 1, 0.36, 1] as const;
+const MODAL_EASE = [0.16, 1, 0.3, 1] as const;
 
 const TEXT_TIMESTAMPS: Record<string, string> = {
   'rev-1': '11:24',
@@ -204,13 +204,7 @@ export function ReviewsSection({
       <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-10 xl:px-12">
         <div className="flex flex-col items-center justify-between gap-5 border-b border-[var(--border)] pb-6 text-center lg:flex-row lg:items-end lg:pb-8 lg:text-left">
           <div className="max-w-2xl">
-            <MaskReveal distance={14} duration={0.6}>
-              <p className="mb-2.5 font-body text-[11.5px] font-bold tracking-[0.2em] text-accent uppercase sm:text-xs">
-                08 // {reviewsSection.eyebrow}
-              </p>
-            </MaskReveal>
-
-            <MaskReveal delay={0.06} distance={22} duration={0.75}>
+            <MaskReveal distance={20} duration={0.68}>
               <h2 className="font-display text-[clamp(1.85rem,3.6vw,3.15rem)] leading-[1.02] font-bold tracking-[-0.015em] text-ink uppercase">
                 {reviewsSection.title}
               </h2>
@@ -482,7 +476,7 @@ export function ReviewsSection({
 
         {showCarouselControls && (
           <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-0.5">
               {visibleReviews.map((item, idx) => {
                 const isCurrent = idx === activeIndex;
                 return (
@@ -492,10 +486,14 @@ export function ReviewsSection({
                     onClick={() => scrollToIndex(idx)}
                     aria-label={`Перейти к отзыву ${idx + 1}`}
                     aria-current={isCurrent ? 'true' : undefined}
-                    className={`h-2 cursor-pointer rounded-full transition-all duration-300 ${
-                      isCurrent ? 'w-6 bg-accent' : 'w-2 bg-ink/20 hover:bg-ink/40'
-                    }`}
-                  />
+                    className="flex min-h-[36px] cursor-pointer items-center justify-center px-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                  >
+                    <span
+                      className={`block h-2 rounded-full transition-all duration-300 ${
+                        isCurrent ? 'w-6 bg-accent' : 'w-2 bg-ink/20 hover:bg-ink/40'
+                      }`}
+                    />
+                  </button>
                 );
               })}
             </div>
@@ -592,7 +590,7 @@ export function ReviewsSection({
                 )
               )}
 
-              <blockquote className="mt-4 border-l-2 border-accent pl-4 font-body text-sm leading-relaxed text-ink sm:text-base">
+              <blockquote className="mt-4 rounded-xl border border-[var(--border)] bg-milk/70 p-4 font-body text-sm leading-relaxed text-ink sm:text-base">
                 «{activeReviewModal.quote}»
               </blockquote>
 

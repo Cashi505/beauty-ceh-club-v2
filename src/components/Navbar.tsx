@@ -1,5 +1,11 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+} from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import { clubData } from '../data/clubData';
 import { scrollToTarget } from '../lib/useLenis';
@@ -27,16 +33,70 @@ const NAV_LINKS: NavLinkItem[] = [
 export function Navbar({ onJoinClick, onMobileMenuChange }: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>('');
   const prefersReducedMotion = useReducedMotion();
+
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 220,
+    damping: 32,
+    restDelta: 0.001,
+  });
 
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 40);
+      if (window.scrollY < 160) {
+        setActiveSection('');
+      }
     };
 
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
+    const sectionIds = NAV_LINKS.map((item) => item.href.replace('#', ''));
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    if (elements.length === 0) return;
+
+    const visibleRatios = new Map<string, number>();
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          visibleRatios.set(
+            entry.target.id,
+            entry.isIntersecting ? entry.intersectionRatio : 0,
+          );
+        }
+
+        let bestId = '';
+        let bestRatio = 0;
+        for (const id of sectionIds) {
+          const ratio = visibleRatios.get(id) ?? 0;
+          if (ratio > bestRatio) {
+            bestRatio = ratio;
+            bestId = id;
+          }
+        }
+
+        if (bestId) {
+          setActiveSection(`#${bestId}`);
+        }
+      },
+      {
+        rootMargin: '-25% 0px -45% 0px',
+        threshold: [0, 0.15, 0.35, 0.6],
+      },
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -126,19 +186,31 @@ export function Navbar({ onJoinClick, onMobileMenuChange }: NavbarProps) {
           aria-label="Основная навигация"
           className="hidden items-center gap-5 lg:flex xl:gap-8"
         >
-          {NAV_LINKS.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              onClick={(event) => {
-                event.preventDefault();
-                handleNavClick(item.href);
-              }}
-              className="relative py-1 font-body text-xs font-semibold tracking-[0.11em] whitespace-nowrap text-ink/85 uppercase transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
-            >
-              {item.label}
-            </a>
-          ))}
+          {NAV_LINKS.map((item) => {
+            const isActive = activeSection === item.href;
+            return (
+              <a
+                key={item.href}
+                href={item.href}
+                aria-current={isActive ? 'location' : undefined}
+                onClick={(event) => {
+                  event.preventDefault();
+                  handleNavClick(item.href);
+                }}
+                className={`relative py-2 font-body text-xs font-semibold tracking-[0.11em] whitespace-nowrap uppercase transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)] ${
+                  isActive ? 'text-accent' : 'text-ink/85'
+                }`}
+              >
+                {item.label}
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-x-0 bottom-0.5 mx-auto h-[1.5px] w-4 rounded-full bg-accent transition-opacity duration-300 ${
+                    isActive ? 'opacity-100' : 'opacity-0'
+                  }`}
+                />
+              </a>
+            );
+          })}
         </nav>
 
         <div className="flex shrink-0 items-center gap-3">
@@ -166,6 +238,16 @@ export function Navbar({ onJoinClick, onMobileMenuChange }: NavbarProps) {
         </div>
       </div>
 
+      {isScrolled && !mobileOpen && (
+        <motion.div
+          aria-hidden="true"
+          style={{
+            scaleX: prefersReducedMotion ? scrollYProgress : smoothProgress,
+          }}
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left bg-[var(--accent)]/85"
+        />
+      )}
+
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
@@ -173,26 +255,32 @@ export function Navbar({ onJoinClick, onMobileMenuChange }: NavbarProps) {
             initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, height: 0 }}
             animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, height: 'auto' }}
             exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
             className="overflow-hidden border-t border-[var(--border)] bg-card/98 backdrop-blur-md lg:hidden"
           >
             <nav
               aria-label="Мобильное меню"
               className="mx-auto flex max-w-[1440px] flex-col gap-1 px-5 py-5 sm:px-8"
             >
-              {NAV_LINKS.map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  onClick={(event) => {
-                    event.preventDefault();
-                    handleNavClick(item.href);
-                  }}
-                  className="border-b border-[var(--border)] py-3 font-display text-2xl font-medium tracking-[0.02em] text-ink transition-colors hover:text-accent"
-                >
-                  {item.label}
-                </a>
-              ))}
+              {NAV_LINKS.map((item) => {
+                const isActive = activeSection === item.href;
+                return (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    aria-current={isActive ? 'location' : undefined}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      handleNavClick(item.href);
+                    }}
+                    className={`min-h-[44px] border-b border-[var(--border)] py-3 font-display text-2xl font-medium tracking-[0.02em] transition-colors hover:text-accent ${
+                      isActive ? 'text-accent' : 'text-ink'
+                    }`}
+                  >
+                    {item.label}
+                  </a>
+                );
+              })}
 
               <div className="pt-4">
                 <SheenButton

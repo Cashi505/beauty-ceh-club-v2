@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { clubData } from '../data/clubData';
 import { trackEvent } from '../lib/analytics';
@@ -19,6 +21,14 @@ const FOOTER_NAV_LINKS = [
 
 export function Footer({ onJoinClick }: FooterProps) {
   const { footer, telegram } = clubData;
+  const footerRef = useRef<HTMLElement | null>(null);
+  const prefersReducedMotion = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({
+    target: footerRef,
+    offset: ['start end', 'end end'],
+  });
+  const watermarkX = useTransform(scrollYProgress, [0, 1], ['-8%', '0%']);
 
   const handleNavClick = (target: string) => {
     trackEvent('footer_nav_click', { target });
@@ -35,18 +45,15 @@ export function Footer({ onJoinClick }: FooterProps) {
   };
 
   return (
-    <footer className="relative overflow-hidden border-t border-white/10 bg-gradient-to-b from-[#23060E] to-[#130307] pt-14 pb-20 text-white sm:pt-20 sm:pb-12 lg:pb-12">
+    <footer
+      ref={footerRef}
+      className="relative overflow-hidden border-t border-white/10 bg-gradient-to-b from-[#23060E] to-[#130307] pt-14 pb-20 text-white sm:pt-20 sm:pb-12 lg:pb-12"
+    >
       <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-10 xl:px-12">
         {/* Финальный редакционный призыв */}
         <div className="flex flex-col items-center gap-6 border-b border-white/12 pb-10 text-center lg:flex-row lg:items-end lg:gap-14 lg:pb-14 lg:text-left">
           <div className="max-w-2xl">
-            <MaskReveal distance={14} duration={0.6}>
-              <p className="mb-2.5 font-body text-[11.5px] font-bold tracking-[0.2em] text-[#E8D4DA] uppercase sm:text-xs">
-                {footer.closingEyebrow}
-              </p>
-            </MaskReveal>
-
-            <MaskReveal delay={0.06} distance={22} duration={0.75}>
+            <MaskReveal distance={20} duration={0.68}>
               <h2 className="font-display text-[clamp(1.7rem,4.8vw,3.35rem)] leading-[1.02] font-bold tracking-[-0.015em] text-white uppercase">
                 {footer.closingTitle}
               </h2>
@@ -162,9 +169,15 @@ export function Footer({ onJoinClick }: FooterProps) {
             aria-hidden="true"
             className="pointer-events-none select-none overflow-hidden text-center"
           >
-            <p className="font-display text-[clamp(1.45rem,7.2vw,7rem)] leading-[0.88] font-semibold tracking-[0.04em] whitespace-nowrap text-white/[0.08] uppercase">
+            <motion.p
+              style={{
+                x: prefersReducedMotion ? 0 : watermarkX,
+                willChange: prefersReducedMotion ? 'auto' : 'transform',
+              }}
+              className="font-display text-[clamp(1.35rem,7.2vw,7rem)] leading-[0.88] font-semibold tracking-[0.04em] whitespace-nowrap text-white/[0.08] uppercase"
+            >
               BEAUTY ЦЕХ CLUB
-            </p>
+            </motion.p>
           </div>
 
           <div className="mt-5 flex flex-col items-center justify-between gap-2.5 text-center font-body text-xs text-white/72 sm:flex-row sm:items-center sm:text-left">

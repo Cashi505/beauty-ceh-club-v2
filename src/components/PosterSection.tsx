@@ -5,6 +5,7 @@ import { clubData, type PosterEvent } from '../data/clubData';
 import { trackEvent } from '../lib/analytics';
 import { ResponsiveImage } from './ResponsiveImage';
 import { MaskReveal } from './motion/MaskReveal';
+import { ParallaxFrame } from './motion/ParallaxFrame';
 import { SheenButton } from './motion/SheenButton';
 
 export interface PosterSectionProps {
@@ -115,13 +116,7 @@ export function PosterSection({ onJoinClick }: PosterSectionProps) {
           {/* Левая колонка: заголовок, статус прошедших/предстоящих, кнопка */}
           <div className="text-center lg:col-span-4 lg:text-left xl:col-span-3">
             <div className="lg:sticky lg:top-24">
-              <MaskReveal distance={14} duration={0.6}>
-                <p className="mb-2.5 font-body text-[11.5px] font-bold tracking-[0.2em] text-accent uppercase sm:text-xs">
-                  03 // {clubData.posterSection.eyebrow}
-                </p>
-              </MaskReveal>
-
-              <MaskReveal delay={0.06} distance={22} duration={0.75}>
+              <MaskReveal distance={20} duration={0.68}>
                 <h2 className="font-display text-[clamp(1.85rem,3.3vw,2.85rem)] leading-[1.02] font-bold tracking-[-0.015em] text-ink uppercase">
                   {clubData.posterSection.title}
                 </h2>
@@ -162,7 +157,7 @@ export function PosterSection({ onJoinClick }: PosterSectionProps) {
           {/* Правая колонка: карточки + раскрытие прямо под карточкой на < xl */}
           <div className="lg:col-span-8 xl:col-span-9">
             <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 xl:grid-cols-4 xl:items-stretch">
-              {eventsWithStatus.map(({ eventItem, status }) => {
+              {eventsWithStatus.map(({ eventItem, status }, index) => {
                 const isSelected = selectedEventId === eventItem.id;
                 const formattedTime = formatEventTime(eventItem);
 
@@ -176,11 +171,11 @@ export function PosterSection({ onJoinClick }: PosterSectionProps) {
                       className={`group flex w-full cursor-pointer flex-col overflow-hidden rounded-2xl border bg-card text-left transition-all duration-300 xl:h-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
                         isSelected
                           ? 'border-accent shadow-[0_16px_38px_rgba(117,8,32,0.14)]'
-                          : 'border-[var(--border)] shadow-[0_8px_24px_rgba(26,11,15,0.04)] hover:-translate-y-0.5 hover:border-accent/30 hover:shadow-[0_14px_32px_rgba(117,8,32,0.09)]'
+                          : 'border-[var(--border)] shadow-[0_8px_24px_rgba(26,11,15,0.04)] hover:border-accent/30 hover:shadow-[0_14px_32px_rgba(117,8,32,0.09)]'
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-[var(--border)] bg-milk/70 px-3 py-2.5">
-                        <span className="inline-flex items-center gap-1.5 font-body text-[11px] font-semibold tracking-[0.04em] text-ink">
+                        <span className="inline-flex items-center gap-1.5 font-body text-[11px] font-semibold tabular-nums tracking-[0.04em] text-ink">
                           <Calendar className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                           <span>{eventItem.date}</span>
                           {formattedTime && (
@@ -203,14 +198,22 @@ export function PosterSection({ onJoinClick }: PosterSectionProps) {
                       </div>
 
                       <div className="relative aspect-[3/4] w-full overflow-hidden bg-linen">
-                        <ResponsiveImage
-                          src={eventItem.image}
-                          alt={eventItem.imageAlt}
-                          sizes="(max-width: 639px) 92vw, (max-width: 1279px) 45vw, 24vw"
-                          className={`h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.04] ${
-                            status.isPast ? 'saturate-[0.88]' : ''
-                          }`}
-                        />
+                        <ParallaxFrame
+                          className="h-full w-full"
+                          travelPercent={5}
+                          reverse={index % 2 === 1}
+                          zoomFrom={1.11}
+                          zoomTo={1.08}
+                        >
+                          <ResponsiveImage
+                            src={eventItem.image}
+                            alt={eventItem.imageAlt}
+                            sizes="(max-width: 639px) 92vw, (max-width: 1279px) 45vw, 24vw"
+                            className={`h-full w-full origin-top object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.04] ${
+                              status.isPast ? 'saturate-[0.88]' : ''
+                            }`}
+                          />
+                        </ParallaxFrame>
                         <div
                           aria-hidden="true"
                           className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1A0B0F]/45 via-transparent to-transparent"
@@ -262,7 +265,7 @@ export function PosterSection({ onJoinClick }: PosterSectionProps) {
                               ? { opacity: 0 }
                               : { opacity: 0, height: 0 }
                           }
-                          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                          transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
                           className="shrink-0 overflow-hidden xl:hidden"
                         >
                           <div className="pt-2.5 pb-1">
@@ -330,7 +333,7 @@ export function PosterSection({ onJoinClick }: PosterSectionProps) {
                       ? { opacity: 0 }
                       : { opacity: 0, y: 8 }
                   }
-                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
                   className="mt-5 hidden rounded-2xl border border-accent/25 bg-card p-6 shadow-[0_16px_40px_rgba(117,8,32,0.08)] xl:block"
                 >
                   <div className="flex items-center justify-between gap-6">

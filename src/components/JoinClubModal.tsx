@@ -17,7 +17,7 @@ export interface JoinClubModalProps {
   onClose: () => void;
 }
 
-const MODAL_EASE = [0.22, 1, 0.36, 1] as const;
+const MODAL_EASE = [0.16, 1, 0.3, 1] as const;
 
 function normalizeTariffId(id: string): TariffPlan['id'] {
   return id === '1m' ? '1m' : '3m';
@@ -145,19 +145,16 @@ export function JoinClubModal({
               type="button"
               onClick={onClose}
               aria-label="Закрыть окно вступления в клуб"
-              className="absolute top-3.5 right-3.5 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-milk text-ink transition-colors hover:bg-linen focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:top-4 sm:right-4 sm:h-10 sm:w-10"
+              className="absolute top-3.5 right-3.5 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-milk text-ink transition-colors hover:bg-linen focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:top-4 sm:right-4 sm:h-11 sm:w-11"
             >
               <X className="h-4 w-4" strokeWidth={1.75} />
             </button>
 
-            <p className="font-body text-[11.5px] font-bold tracking-[0.18em] text-accent uppercase">
-              Доступ в BEAUTY ЦЕХ CLUB
-            </p>
             <h2
               id="join-modal-title"
-              className="mt-1 pr-10 font-display text-2xl leading-[1.06] font-bold text-ink sm:text-3xl"
+              className="pr-12 font-display text-2xl leading-[1.06] font-bold text-ink sm:text-3xl"
             >
-              Оформление участия
+              Вступление в BEAUTY ЦЕХ CLUB
             </h2>
 
             {/* Компактный переключатель тарифов (в 2 колонки даже на телефоне) */}
@@ -192,11 +189,11 @@ export function JoinClubModal({
                       )}
                     </div>
                     <div className="mt-2">
-                      <span className="block font-display text-2xl leading-none font-bold whitespace-nowrap sm:text-3xl">
+                      <span className="block font-display text-2xl leading-none font-bold tabular-nums whitespace-nowrap sm:text-3xl">
                         {plan.price}
                       </span>
                       <span
-                        className={`mt-1 block font-body text-[11px] leading-snug ${
+                        className={`mt-1 block font-body text-[11px] leading-snug tabular-nums ${
                           isSelected ? 'text-[#E8D4DA]' : 'text-ink-muted'
                         }`}
                       >
@@ -226,7 +223,7 @@ export function JoinClubModal({
                           Оплата картой РФ или по СБП
                         </h3>
                       </div>
-                      <span className="font-body text-xs font-semibold whitespace-nowrap text-ink">
+                      <span className="font-body text-xs font-semibold tabular-nums whitespace-nowrap text-ink">
                         {selectedTariff.price}
                       </span>
                     </div>
@@ -299,7 +296,7 @@ export function JoinClubModal({
                           Вступить через Telegram-бота
                         </h3>
                       </div>
-                      <span className="font-body text-xs font-semibold whitespace-nowrap text-ink">
+                      <span className="font-body text-xs font-semibold tabular-nums whitespace-nowrap text-ink">
                         {selectedTariff.price}
                       </span>
                     </div>

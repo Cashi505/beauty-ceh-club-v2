@@ -20,7 +20,7 @@ export interface LibrarySectionProps {
   onModalOpenChange?: (isOpen: boolean) => void;
 }
 
-const MODAL_EASE = [0.22, 1, 0.36, 1] as const;
+const MODAL_EASE = [0.16, 1, 0.3, 1] as const;
 
 export function LibrarySection({
   onJoinClick,
@@ -193,10 +193,7 @@ export function LibrarySection({
         {/* Заголовок и кнопки переключения карусели */}
         <div className="flex flex-col items-center gap-5 text-center md:flex-row md:items-end md:justify-between md:text-left">
           <div className="max-w-2xl">
-            <p className="font-body text-[11.5px] font-bold tracking-[0.2em] text-accent uppercase sm:text-xs">
-              04 // {lessonsSection.eyebrow}
-            </p>
-            <MaskReveal className="mt-2.5">
+            <MaskReveal>
               <h2 className="font-display text-[clamp(1.85rem,3.6vw,3.1rem)] leading-[1.04] font-bold tracking-[-0.015em] text-[var(--ink)]">
                 {lessonsSection.title}
               </h2>
@@ -243,7 +240,7 @@ export function LibrarySection({
           onScroll={syncCarouselArrows}
           className="no-scrollbar mt-7 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 sm:mt-10 sm:gap-5"
         >
-          {lessons.map((lesson, index) => {
+          {lessons.map((lesson) => {
             const hasVideo = Boolean(lesson.videoUrl?.trim());
 
             return (
@@ -269,7 +266,7 @@ export function LibrarySection({
                     <span className="rounded-full bg-[#1A0B0F]/70 px-3 py-1 text-[10px] font-medium tracking-[0.14em] text-white uppercase backdrop-blur-md">
                       {lesson.category}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1A0B0F]/70 px-3 py-1 text-[11px] font-medium tracking-[0.04em] text-white backdrop-blur-md">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1A0B0F]/70 px-3 py-1 text-[11px] font-medium tabular-nums tracking-[0.04em] text-white backdrop-blur-md">
                       <Clock className="h-3 w-3 text-[var(--champagne)]" strokeWidth={1.75} />
                       {lesson.duration}
                     </span>
@@ -277,10 +274,7 @@ export function LibrarySection({
 
                   <div className="absolute inset-x-3.5 bottom-3.5 flex items-end justify-between gap-3">
                     <div>
-                      <p className="text-[11px] tracking-[0.16em] text-[var(--champagne)] uppercase">
-                        Урок 0{index + 1}
-                      </p>
-                      <h3 className="mt-0.5 font-display text-[21px] leading-[1.12] font-bold text-white sm:text-[23px]">
+                      <h3 className="font-display text-[21px] leading-[1.12] font-bold text-white sm:text-[23px]">
                         {lesson.title}
                       </h3>
                     </div>
@@ -313,7 +307,7 @@ export function LibrarySection({
 
         {(canScrollPrev || canScrollNext) && (
           <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-0.5">
               {lessons.map((lesson, idx) => {
                 const isCurrent = idx === activeIndex;
                 return (
@@ -323,10 +317,14 @@ export function LibrarySection({
                     onClick={() => scrollToIndex(idx)}
                     aria-label={`Перейти к уроку ${idx + 1}`}
                     aria-current={isCurrent ? 'true' : undefined}
-                    className={`h-2 cursor-pointer rounded-full transition-all duration-300 ${
-                      isCurrent ? 'w-6 bg-accent' : 'w-2 bg-ink/20 hover:bg-ink/40'
-                    }`}
-                  />
+                    className="flex min-h-[36px] cursor-pointer items-center justify-center px-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                  >
+                    <span
+                      className={`block h-2 rounded-full transition-all duration-300 ${
+                        isCurrent ? 'w-6 bg-accent' : 'w-2 bg-ink/20 hover:bg-ink/40'
+                      }`}
+                    />
+                  </button>
                 );
               })}
             </div>
@@ -342,10 +340,7 @@ export function LibrarySection({
         {/* Интерактивный разворот До / После */}
         <div className="mx-auto grid max-w-[1080px] grid-cols-1 items-center gap-7 lg:grid-cols-12 lg:gap-10 xl:gap-12">
           <div className="text-center lg:col-span-6 lg:text-left">
-            <p className="font-body text-[11.5px] font-bold tracking-[0.2em] text-accent uppercase sm:text-xs">
-              05 // {beforeAfter.eyebrow}
-            </p>
-            <MaskReveal className="mt-2.5">
+            <MaskReveal>
               <h3 className="font-display text-[clamp(1.75rem,3.2vw,2.65rem)] leading-[1.06] font-bold tracking-[-0.01em] text-[var(--ink)]">
                 {beforeAfter.title}
               </h3>
@@ -356,7 +351,7 @@ export function LibrarySection({
 
             {/* Десктопные кнопки техник: 3 одинаковые по размеру строки без висячей кнопки */}
             <div className="mt-6 hidden max-w-md grid-cols-1 gap-2.5 lg:grid">
-              {beforeAfter.techniques.map((technique, idx) => {
+              {beforeAfter.techniques.map((technique) => {
                 const isSelected = technique.id === activeTechnique?.id;
                 return (
                   <button
@@ -372,12 +367,11 @@ export function LibrarySection({
                   >
                     <span>{technique.label}</span>
                     <span
-                      className={`font-display text-base leading-none ${
-                        isSelected ? 'text-[#E8D4DA]' : 'text-[var(--accent)]'
+                      aria-hidden="true"
+                      className={`h-2 w-2 rounded-full transition-colors ${
+                        isSelected ? 'bg-[#E8D4DA]' : 'bg-[var(--accent)]/35'
                       }`}
-                    >
-                      0{idx + 1}
-                    </span>
+                    />
                   </button>
                 );
               })}
@@ -408,7 +402,7 @@ export function LibrarySection({
             {/* Мобильная версия: 3 одинаковые по размеру кнопки под фотографией */}
             <div className="mx-auto mt-4 max-w-[540px] lg:hidden">
               <div className="mx-auto grid max-w-md grid-cols-1 gap-2">
-                {beforeAfter.techniques.map((technique, idx) => {
+                {beforeAfter.techniques.map((technique) => {
                   const isSelected = technique.id === activeTechnique?.id;
                   return (
                     <button
@@ -424,12 +418,11 @@ export function LibrarySection({
                     >
                       <span>{technique.label}</span>
                       <span
-                        className={`font-display text-base leading-none ${
-                          isSelected ? 'text-[#E8D4DA]' : 'text-[var(--accent)]'
+                        aria-hidden="true"
+                        className={`h-2 w-2 rounded-full transition-colors ${
+                          isSelected ? 'bg-[#E8D4DA]' : 'bg-[var(--accent)]/35'
                         }`}
-                      >
-                        0{idx + 1}
-                      </span>
+                      />
                     </button>
                   );
                 })}
@@ -519,7 +512,7 @@ export function LibrarySection({
                         <span className="rounded-full bg-[#1A0B0F]/65 px-3 py-1 text-[10px] font-medium tracking-[0.14em] text-white uppercase backdrop-blur-md">
                           {selectedLesson.category}
                         </span>
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1A0B0F]/65 px-3 py-1 text-xs font-medium text-white backdrop-blur-md">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1A0B0F]/65 px-3 py-1 text-xs font-medium tabular-nums text-white backdrop-blur-md">
                           <Clock className="h-3.5 w-3.5 text-[var(--champagne)]" strokeWidth={1.75} />
                           {selectedLesson.duration}
                         </span>
@@ -533,12 +526,9 @@ export function LibrarySection({
               </div>
 
               <div className="p-5 sm:p-7">
-                <p className="font-body text-[11px] font-medium tracking-[0.18em] text-accent uppercase">
-                  {selectedHasVideo ? 'Видеопревью урока' : 'Программа урока'}
-                </p>
                 <h3
                   id="lesson-modal-title"
-                  className="mt-1.5 font-display text-2xl leading-[1.1] font-bold text-[var(--ink)] sm:text-3xl"
+                  className="font-display text-2xl leading-[1.1] font-bold text-[var(--ink)] sm:text-3xl"
                 >
                   {selectedLesson.title}
                 </h3>

@@ -27,20 +27,14 @@ export function DirectionsSection({ onDirectionSelect }: DirectionsSectionProps)
       <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-10 xl:px-12">
         <div className="mb-8 flex flex-col items-center justify-between gap-4 border-b border-[var(--border)] pb-6 text-center lg:mb-10 lg:flex-row lg:items-end lg:pb-8 lg:text-left">
           <div className="max-w-2xl">
-            <MaskReveal distance={14} duration={0.6}>
-              <p className="mb-2.5 font-body text-[11.5px] font-bold tracking-[0.2em] text-accent uppercase sm:text-xs">
-                02 // {clubData.directionsSection.eyebrow}
-              </p>
-            </MaskReveal>
-
-            <MaskReveal delay={0.06} distance={22} duration={0.75}>
+            <MaskReveal distance={20} duration={0.68}>
               <h2 className="font-display text-[clamp(1.85rem,3.6vw,3.1rem)] leading-[1.02] font-bold tracking-[-0.015em] text-ink">
                 {clubData.directionsSection.title}
               </h2>
             </MaskReveal>
           </div>
 
-          <MaskReveal delay={0.12} distance={16} duration={0.7} className="max-w-md">
+          <MaskReveal delay={0.1} distance={16} duration={0.68} className="max-w-md">
             <p className="font-body text-sm leading-relaxed font-medium text-ink-muted sm:text-base">
               {clubData.directionsSection.subtitle}
             </p>
@@ -50,7 +44,6 @@ export function DirectionsSection({ onDirectionSelect }: DirectionsSectionProps)
         <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-6">
           {clubData.directions.map((item, index) => {
             const isActive = activeId === item.id;
-            const orderNumber = String(index + 1).padStart(2, '0');
 
             return (
               <button
@@ -62,14 +55,16 @@ export function DirectionsSection({ onDirectionSelect }: DirectionsSectionProps)
               >
                 <ParallaxFrame
                   className="h-full w-full"
-                  offset={16}
-                  scale={1.07}
+                  travelPercent={index % 2 === 0 ? 5 : 7}
+                  reverse={index % 2 === 1}
+                  zoomFrom={1.13}
+                  zoomTo={1.1}
                 >
                   <ResponsiveImage
                     src={item.image}
                     alt={item.imageAlt}
                     sizes="(max-width: 767px) 46vw, (max-width: 1279px) 31vw, 16vw"
-                    className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                    className="h-full w-full origin-top object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                   />
                 </ParallaxFrame>
 
@@ -83,10 +78,7 @@ export function DirectionsSection({ onDirectionSelect }: DirectionsSectionProps)
                   }`}
                 />
 
-                <div className="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between gap-2 sm:inset-x-3.5 sm:top-3.5">
-                  <span className="font-body text-[11px] font-medium tracking-[0.18em] text-white/95">
-                    {orderNumber}
-                  </span>
+                <div className="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-start gap-2 sm:inset-x-3.5 sm:top-3.5">
                   <span className="font-body text-[10px] font-medium tracking-[0.14em] text-[#E8D4DA] uppercase sm:text-[11px]">
                     {item.tag}
                   </span>
